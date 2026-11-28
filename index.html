@@ -589,5 +589,38 @@ setTab("all");
 refresh().catch((e) => say("Kan status niet laden: " + esc(e.message), "err"));
 
 </script>
+<section id="rapidIntake" class="card" style="max-width:1264px;margin:12px auto;padding:16px" hidden>
+<h2>SHIA v0.2.0-a1 — synthetische URL-intake</h2>
+<p>Alleen testlinks. Geen echte advertenties of persoonsgegevens invoeren. Geen netwerkverzoeken, opslag of koppeling met de woningdatabase. De wachtrij verdwijnt bij herladen.</p>
+<label>Test-URL <input id="rapidUrl" type="url" autocomplete="off" placeholder="https://example.com/shia-synthetic/listing/SYN-LEI-001"></label>
+<button id="rapidAdd" type="button">Voeg testlink toe</button>
+<button id="rapidClear" type="button">Wachtrij wissen</button>
+<p id="rapidStatus" role="status" aria-live="polite"></p>
+<ul id="rapidQueue"></ul>
+</section>
+<script>
+(() => {
+  const allowed = new Set(["https://example.com/shia-synthetic/listing/SYN-LEI-001","https://example.org/shia-synthetic/listing/SYN-LEI-002"]);
+  const queue = new Set();
+  const el = id => document.getElementById(id);
+  function render() {
+    el("rapidQueue").replaceChildren();
+    for (const url of queue) {
+      const li = document.createElement("li");
+      li.textContent = url + " — VERIFICATION_REQUIRED (synthetisch, alleen link)";
+      el("rapidQueue").append(li);
+    }
+  }
+  el("rapidAdd").addEventListener("click", () => {
+    const value = el("rapidUrl").value.trim();
+    el("rapidUrl").value = "";
+    if (!allowed.has(value)) { el("rapidStatus").textContent = "Geweigerd: uitsluitend exacte synthetische testlinks."; return; }
+    if (queue.has(value)) { el("rapidStatus").textContent = "Duplicaat: al in wachtrij."; return; }
+    queue.add(value); render(); el("rapidStatus").textContent = "Testlink toegevoegd; niet geverifieerd.";
+  });
+  el("rapidClear").addEventListener("click", () => { queue.clear(); render(); el("rapidUrl").value = ""; el("rapidStatus").textContent = "Wachtrij gewist."; });
+  el("rapidIntake").hidden = false;
+})();
+</script>
 </body>
 </html>
